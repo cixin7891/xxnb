@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小鑫端口2.0</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #0a1028 0%, #121a3a 50%, #0a1028 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(100, 200, 255, 0.4);
+            border-radius: 50%;
+            animation: move 14s linear infinite;
+        }
+        @keyframes move {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translate(100vw, 100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        .card {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(10, 16, 40, 0.65);
+            border-radius: 16px;
+            padding: 30px 20px;
+            box-shadow: 0 0 30px rgba(100, 150, 255, 0.3);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(8px);
+        }
+        .logo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: rgba(17, 17, 17, 0.6);
+            margin: 0 auto 20px;
+            overflow: hidden;
+            border: 2px solid #d4af37;
+            box-shadow: 0 0 20px rgba(218, 165, 32, 0.5);
+        }
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .port-name {
+            font-size: 28px;
+            color: #d4af37;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .status-tip {
+            font-size: 16px;
+            color: #d4af37;
+            margin-bottom: 30px;
+        }
+        .info-list {
+            margin-bottom: 25px;
+        }
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+        .info-label {
+            color: #d4af37;
+            font-size: 18px;
+        }
+        .info-value {
+            color: #d4af37;
+            font-size: 18px;
+        }
+        .info-value.active {
+            color: #00c853;
+        }
+        .node-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+            margin-bottom: 15px;
+        }
+        .node-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .node-icon {
+            color: #d4af37;
+            font-size: 20px;
+        }
+        .node-text {
+            color: #fff;
+            font-size: 18px;
+        }
+        .node-ping {
+            color: #00c853;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .node-arrow {
+            color: #d4af37;
+            font-size: 16px;
+        }
+        .latency {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            margin-bottom: 25px;
+        }
+        .latency-label {
+            color: #fff;
+            font-size: 16px;
+        }
+        .latency-value {
+            color: #00c853;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .tg-channel {
+            color: #fff;
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+        .tg-link {
+            color: #42a5f5;
+            text-decoration: none;
+        }
+        .connect-btn {
+            width: 100%;
+            padding: 15px;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #1e88e5, #42a5f5);
+            color: #fff;
+            font-size: 20px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            margin-bottom: 25px;
+            transition: all 0.2s;
+        }
+        .connect-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 15px rgba(30, 136, 229, 0.6);
+        }
+        .copyright {
+            color: rgba(102, 102, 102, 0.8);
+            font-size: 14px;
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.85);
+            color: #00c853;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            z-index: 999;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 15px rgba(0, 200, 83, 0.5);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+    <!-- 播放器依赖的jQuery -->
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+</head>
+<body>
+    <div id="particles"></div>
+    <div class="card">
+        <div class="logo">
+            <img src="http://tiebapic.baidu.com/tieba/pic/item/b21c8701a18b87d6975c8102410828381f30fd95.jpg?tbpicau=2026-03-10-05_ea29d00532a645fddaf436f24a2d160a" alt="头像">
+        </div>
+        <div class="port-name">小鑫端口2.0</div>
+        <div class="status-tip">服务器保持稳定连接中...</div>
+        <div class="info-list">
+            <div class="info-item">
+                <div class="info-label">端口名称</div>
+                <div class="info-value">小鑫端口</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">支持项目</div>
+                <div class="info-value">直装 注入 内核 美化</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">连接时间</div>
+                <div class="info-value" id="connectTime">2025-07-29 20:00:32</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">状态</div>
+                <div class="info-value active">活跃</div>
+            </div>
+        </div>
+        <div class="node-info">
+            <div class="node-left">
+                <div class="node-icon">!</div>
+                <div class="node-text">高防河南郑州</div>
+            </div>
+            <div class="node-ping">18ms</div>
+            <div class="node-arrow">▼</div>
+        </div>
+        <div class="latency">
+            <div class="latency-label">实时延迟:</div>
+            <div class="latency-value">18ms</div>
+        </div>
+        <div class="tg-channel">
+            官方TG频道: <a href="#" class="tg-link">@XXDKYC</a> | <a href="#" class="tg-link">@XXDKYC</a>
+        </div>
+        <button class="connect-btn" id="connectBtn">连接服务器</button>
+        <div class="copyright">© 2026 小鑫端口2.0 保留所有权利</div>
+    </div>
+    <div class="toast" id="toast">连接成功</div>
+    <script>
+        // 粒子效果
+        const particlesContainer = document.getElementById('particles');
+        const particleCount = 1000;
+        function createParticle() {
+            const p = document.createElement('div');
+            p.classList.add('particle');
+            p.style.left = Math.random() * 100 + '%';
+            p.style.top = Math.random() * 100 + '%';
+            p.style.animationDuration = (Math.random() * 10 + 8) + 's';
+            p.style.animationDelay = Math.random() * 5 + 's';
+            particlesContainer.appendChild(p);
+            setTimeout(() => {
+                p.remove();
+                createParticle();
+            }, parseFloat(p.style.animationDuration) * 1000);
+        }
+        for (let i = 0; i < particleCount; i++) {
+            createParticle();
+        }
+
+        // 连接成功提示逻辑
+        const connectBtn = document.getElementById('connectBtn');
+        const toast = document.getElementById('toast');
+        function showToast() {
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+        connectBtn.addEventListener('click', showToast);
+
+        // ========== 新增：实时北京时间钟表 ==========
+        function padZero(num) {
+            return num < 10 ? '0' + num : num;
+        }
+        function updateTime() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = padZero(now.getMonth() + 1);
+            const day = padZero(now.getDate());
+            const hour = padZero(now.getHours());
+            const minute = padZero(now.getMinutes());
+            const second = padZero(now.getSeconds());
+            const timeStr = `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+            document.getElementById('connectTime').textContent = timeStr;
+        }
+        // 立即执行一次，然后每秒更新
+        updateTime();
+        setInterval(updateTime, 1000);
+    </script>
+    <!-- 左侧播放器 -->
+    <script type="text/javascript" id="myhk" src="https://myhkw.cn/player/js/player.js" key="1772965067107" m="1" lr="l" au="0" skin="player"></script>
+</body>
+                  </html>
